@@ -1,0 +1,44 @@
+name: Crear video
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Escribir el proyecto
+        run: |
+          mkdir src
+          cat > package.json <<'EOF'
+          {"private":true,"dependencies":{"@remotion/cli":"4.0.551","remotion":"4.0.551","react":"19.2.0","react-dom":"19.2.0"}}
+          EOF
+          cat > src/index.tsx <<'EOF'
+          import {AbsoluteFill, Composition, interpolate, registerRoot, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+
+          const Escena = () => {
+            const f = useCurrentFrame();
+            const {fps} = useVideoConfig();
+            const cae = (t: number) => (1 - spring({frame: f - t, fps, config: {damping: 14}})) * -1500;
+            const ver = (t: number) => (f >= t ? 1 : 0);
+            const avance = interpolate(f, [270, 359], [0, 900], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+            const paso = f < 60 ? 'Chasis' : f < 120 ? 'Ruedas' : f < 180 ? 'Carrocería' : f < 240 ? 'Torreta' : 'Listo para salir';
+            return (
+              <AbsoluteFill style={{backgroundColor: '#b8d8f0', fontFamily: 'sans-serif'}}>
+                <svg viewBox="0 0 540 960">
+                  <path d="M0 520 L130 420 L260 520 L400 390 L540 520Z" fill="#b9a58c" />
+                  <rect y="520" width="540" height="440" fill="#cfa574" />
+                  <rect y="520" width="540" height="70" fill="#4f949c" />
+                  <g transform={`translate(${avance},0)`}>
+                    <g opacity={ver(15)} transform={`translate(0,${cae(15)})`}>
+                      <rect x="70" y="700" width="400" height="30" fill="#24221f" />
+                    </g>
+                    <g opacity={ver(60)} transform={`translate(0,${cae(60)})`}>
+                      {[145, 395].map((x) => (
+                        <g key={x} transform={`translate(${x},740) rotate(${avance * 2})`}>
+                          <circle r="55" fill="#24221f" />
+                          <circle r="25" fill="#9aa0a6" />
+                          <path d="M-25 0H25M0 -25V25" stroke="#24221f" stro
